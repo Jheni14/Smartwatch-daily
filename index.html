@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smartwatch Schedule OS 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #121212;
+            --watch-bg: #1E1E2E;
+            --card-bg: #35354D;
+            --form-bg: #2D2D44;
+            --input-bg: #3D3D5C;
+            --primary-pink: #FF8B94;
+            --accent-green: #B5EAD7;
+            --accent-blue: #A0C4FF;
+            --text-color: #FFFFFF;
+            --text-sub: #D1D1E0;
+            --border-color: #FFDAC1;
+        }
+
+        body.theme-light {
+            --bg-color: #E0E5EC;
+            --watch-bg: #FFFFFF;
+            --card-bg: #F0F3F8;
+            --form-bg: #E4E9F2;
+            --input-bg: #FFFFFF;
+            --primary-pink: #FF6B81;
+            --accent-green: #2ED573;
+            --accent-blue: #1E90FF;
+            --text-color: #2F3542;
+            --text-sub: #747D8C;
+            --border-color: #CED6E0;
+        }
+
+        body.theme-amoled {
+            --bg-color: #000000;
+            --watch-bg: #000000;
+            --card-bg: #0A0A0A;
+            --form-bg: #000000;
+            --input-bg: #121212;
+            --primary-pink: #FF8B94;
+            --accent-green: #B5EAD7;
+            --accent-blue: #A0C4FF;
+            --text-color: #FFFFFF;
+            --text-sub: #888888;
+            --border-color: #222222;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Moldura do Smartwatch */
+        .watch-screen {
+            width: 320px;
+            height: 320px;
+            background: var(--watch-bg);
+            border-radius: 44px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            border: 3px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Status Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 6px;
+            background: var(--form-bg);
+            border-radius: 12px;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        .status-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.65rem;
+            color: var(--text-sub);
+        }
+
+        .digital-clock {
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-pink);
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .theme-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            right: 10px;
+            background: var(--form-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 60;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .theme-menu.active { display: flex; }
+
+        /* Abas de Navegação */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            background: var(--form-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-size: 0.65rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-btn.active {
+            background: var(--primary-pink);
+            color: #FFF;
+            font-weight: bold;
+        }
+
+        /* Container de Conteúdo */
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .tab-content::-webkit-scrollbar { display: none; }
+        .tab-content.active { display: flex; }
+
+        .add-main-btn {
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .form-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: var(--form-bg);
+            padding: 8px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .form-box input, .form-box select, .form-box textarea, .form-box button {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            font-size: 0.7rem;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .form-box button {
+            background: var(--primary-pink);
+            color: #FFF;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .color-picker-container {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin: 2px 0;
+        }
+
+        .color-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-dot.selected { border-color: #FFF; }
+
+        .scrollable-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .scrollable-list::-webkit-scrollbar { display: none; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            border-left: 4px solid var(--primary-pink);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .card.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 210px;
+        }
+
+        .card-sub {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+        }
+
+        /* 📝 CARDS DE NOTAS DESTACADAS E MAIORES */
+        .note-card-highlight {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            border-left: 5px solid var(--accent-blue);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .note-card-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--primary-pink);
+        }
+
+        .note-card-body {
+            font-size: 0.78rem;
+            color: var(--text-color);
+            line-height: 1.3;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        /* 📦 OBJETOS DESTACADOS E MAIORES */
+        .object-card-large {
+            background: var(--form-bg);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 800;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .object-card-large.checked {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* 🧠 STYLES DO NOVO LAYOUT DO QUIZ */
+        .quiz-card {
+            background: radial-gradient(circle at top, var(--card-bg) 0%, var(--form-bg) 100%);
+            border: 1.5px solid var(--primary-pink);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-badge {
+            background: linear-gradient(135deg, var(--primary-pink), #FF6B6B);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .quiz-progress-num {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+            font-weight: bold;
+        }
+
+        .quiz-question-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-color);
+            line-height: 1.25;
+            text-align: center;
+            margin: 2px 0;
+        }
+
+        .quiz-options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quiz-option-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quiz-option-btn:active {
+            transform: scale(0.97);
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .quiz-option-letter {
+            background: var(--form-bg);
+            color: var(--accent-blue);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .quiz-result-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .quiz-score-badge {
+            background: var(--input-bg);
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-green);
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .fullscreen-modal {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--watch-bg);
+            border-radius: 40px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+            box-sizing: border-box;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .fullscreen-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 🎯 CABEÇALHO RECUADO PARA DENTRO DA TELA */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 14px 2px 14px;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+
+        .close-btn {
+            width: 22px; height: 22px;
+            background: var(--primary-pink);
+            color: white; border-radius: 50%;
+            border: none; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        /* 🌟 TELA CHEIA DA TAREFA & SLIDER */
+        #viewTaskModal {
+            background: radial-gradient(circle at top, var(--form-bg) 0%, var(--watch-bg) 100%);
+            padding: 6px;
+        }
+
+        .fs-main-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.1;
+            word-break: break-word;
+            text-transform: capitalize;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            margin-bottom: 2px;
+        }
+
+        .carousel-container {
+            display: flex;
+            flex: 1;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            border-radius: 12px;
+            margin-bottom: 2px;
+        }
+
+        .carousel-container::-webkit-scrollbar { display: none; }
+
+        .carousel-page {
+            flex: 0 0 100%;
+            width: 100%;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-sizing: border-box;
+            padding: 2px;
+        }
+
+        .page-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+
+        .dot-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            transition: background 0.3s;
+        }
+
+        .dot-indicator.active {
+            background: var(--primary-pink);
+            width: 14px;
+            border-radius: 4px;
+        }
+
+        .timer-hero-box {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 4px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .stopwatch-display {
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            letter-spacing: 1px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--input-bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), var(--primary-pink));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 🎥 VÍDEO COMPACTO */
+        .task-video-box {
+            width: 100%;
+            height: 80px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .task-video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: auto;
+        }
+
+        .action-btn-fs {
+            padding: 6px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .btn-done { background: #1DD1A1; }
+        .btn-edit { background: var(--accent-blue); color: #1E1E2E; }
+        .btn-snooze { background: #FF9F43; }
+        .btn-del { background: #FF6B6B; }
+
+        .task-notes-full {
+            background: var(--input-bg);
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 0.72rem;
+            color: var(--text-color);
+            border-left: 3px solid var(--primary-pink);
+            flex: 1;
+            overflow-y: auto;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        /* 🛒 ESTILO DO MERCADO EM TELA CHEIA */
+        .full-shopping-item {
+            background: var(--form-bg);
+            padding: 8px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-green);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <div class="watch-screen">
+        <header>
+            <div class="digital-clock" id="clock">00:00</div>
+            <div class="status-info">
+                <span id="batteryStatus">🔋 --%</span>
+                <button class="hamburger-btn" onclick="toggleThemeMenu()">☰</button>
+            </div>
+            <div class="theme-menu" id="themeMenu">
+                <button class="nav-btn" onclick="setTheme('dark')">🌙 Escuro</button>
+                <button class="nav-btn" onclick="setTheme('light')">☀️ Claro</button>
+                <button class="nav-btn" onclick="setTheme('amoled')">⚡ AMOLED</button>
+            </div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="switchTab('tasks', this)">📋 Tarefas</button>
+            <button class="nav-btn" onclick="switchTab('notes', this)">📝 Notas</button>
+            <button class="nav-btn" onclick="switchTab('quiz', this)">🧠 Quiz</button>
+            <button class="nav-btn" onclick="switchTab('shopping', this)">🛒 Mercado</button>
+            <button class="nav-btn" onclick="switchTab('objects', this)">📦 Objetos</button>
+        </div>
+
+        <div id="tab-tasks" class="tab-content active">
+            <button class="add-main-btn" onclick="openTaskModal()">+ Nova Tarefa</button>
+            <div id="taskList" class="scrollable-list"></div>
+        </div>
+
+        <div id="tab-notes" class="tab-content">
+            <button class="add-main-btn" onclick="openNoteModal()">+ Nova Nota</button>
+            <div id="noteList" class="scrollable-list"></div>
+        </div>
+
+        <div id="tab-quiz" class="tab-content">
+            <div class="quiz-card" id="quizContainer"></div>
+        </div>
+
+        <div id="tab-shopping" class="tab-content">
+            <div class="form-box">
+                <input type="text" id="shopItemInput" placeholder="Item (ex: Leite)...">
+                <input type="text" id="shopNoteInput" placeholder="Nota (ex: 2 caixas desnatado)...">
+                <div style="display: flex; gap: 4px;">
+                    <button style="flex: 1;" onclick="addShoppingItem()">+ Item</button>
+                    <button style="background: var(--accent-blue); color:#1E1E2E;" onclick="openFullShoppingModal()">📺 Ver Completo</button>
+                </div>
+            </div>
+            <div id="shoppingList" class="scrollable-list"></div>
+        </div>
+
+        <div id="tab-objects" class="tab-content">
+            <div class="form-box">
+                <input type="text" id="objectItemInput" placeholder="Objeto (ex: Caderno)...">
+                <button onclick="addObjectItem()">+ Objeto</button>
+            </div>
+            <div id="objectList" class="scrollable-list"></div>
+        </div>
+
+        <div class="fullscreen-modal" id="taskModal">
+            <div class="modal-header">
+                <strong style="font-size: 0.8rem; color: var(--primary-pink);" id="modalTaskTitleHeader">Nova Tarefa</strong>
+                <button class="close-btn" onclick="closeModal('taskModal')">✕</button>
+            </div>
+            <div class="form-box" style="flex: 1; justify-content: space-around;">
+                <input type="hidden" id="editTaskId">
+                <input type="text" id="taskTitle" placeholder="Título da tarefa..." maxlength="30">
+                <div style="display: flex; gap: 4px;">
+                    <input type="time" id="startTime" style="width: 50%;">
+                    <input type="time" id="endTime" style="width: 50%;">
+                </div>
+
+                <select id="taskRecurrence">
+                    <option value="once">Apenas Hoje</option>
+                    <option value="daily">🔁 Diariamente (Semana Inteira)</option>
+                    <option value="weekdays">💼 Segunda a Sexta</option>
+                    <option value="weekly">📅 Semanalmente (Mesmo dia)</option>
+                </select>
+
+                <div class="color-picker-container">
+                    <div class="color-dot selected" style="background: #FF6B6B;" onclick="selectTaskColor('#FF6B6B', this)"></div>
+                    <div class="color-dot" style="background: #FF9F43;" onclick="selectTaskColor('#FF9F43', this)"></div>
+                    <div class="color-dot" style="background: #FECA57;" onclick="selectTaskColor('#FECA57', this)"></div>
+                    <div class="color-dot" style="background: #1DD1A1;" onclick="selectTaskColor('#1DD1A1', this)"></div>
+                    <div class="color-dot" style="background: #48DBFB;" onclick="selectTaskColor('#48DBFB', this)"></div>
+                    <div class="color-dot" style="background: #9B59B6;" onclick="selectTaskColor('#9B59B6', this)"></div>
+                </div>
+
+                <textarea id="taskNoteInput" rows="3" placeholder="Notas/Anotações da tarefa..." style="resize: none; font-size: 0.68rem;"></textarea>
+
+                <button onclick="saveTaskFromModal()">Salvar Tarefa</button>
+            </div>
+        </div>
+
+        <div class="fullscreen-modal" id="viewTaskModal">
+            <div class="modal-header">
+                <strong style="font-size: 0.8rem; font-family: monospace; color: var(--accent-blue);" id="viewModalClock">00:00</strong>
+                <button class="close-btn" onclick="closeModal('viewTaskModal')">✕</button>
+            </div>
+
+            <div class="carousel-container" id="taskCarousel" onscroll="updatePageIndicator()">
+                
+                <div class="carousel-page">
+                    <div style="text-align:center;">
+                        <h2 id="fsTaskTitle" class="fs-main-title">--</h2>
+                    </div>
+
+                    <div class="timer-hero-box">
+                        <span style="font-size: 0.55rem; color: var(--text-sub); font-weight: bold;">TEMPO RESTANTE</span>
+                        <div class="stopwatch-display" id="stopwatchText">00:00:00</div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="taskProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="task-video-box">
+                        <video id="taskVideoPlayer" autoplay loop muted playsinline controls>
+                            <source src="kitten.mp4" type="video/mp4">
+                            Seu navegador não suporta vídeos.
+                        </video>
+                    </div>
+
+                    <div class="actions-grid">
+                        <button class="action-btn-fs btn-done" id="btnDoneFS" onclick="toggleTaskCompleteFS()">
+                            ✅ Concluir
+                        </button>
+                        <button class="action-btn-fs btn-edit" onclick="editTaskFS()">
+                            ✏️ Editar
+                        </button>
+                        <button class="action-btn-fs btn-snooze" onclick="snoozeTaskFS()">
+                            ⏰ +10 min
+                        </button>
+                        <button class="action-btn-fs btn-del" onclick="deleteTaskFS()">
+                            🗑️ Excluir
+                        </button>
+                    </div>
+                </div>
+
+                <div class="carousel-page">
+                    <div style="display:flex; gap:4px; margin-bottom: 2px;">
+                        <div style="flex:1; background:var(--card-bg); padding:6px; border-radius:8px; text-align:center;">
+                            <span style="font-size:0.58rem; color:var(--text-sub); display:block;">Hora Inicial</span>
+                            <strong style="font-size:0.75rem; color:var(--accent-green);" id="fsStartTime">--:--</strong>
+                        </div>
+                        <div style="flex:1; background:var(--card-bg); padding:6px; border-radius:8px; text-align:center;">
+                            <span style="font-size:0.58rem; color:var(--text-sub); display:block;">Hora Final</span>
+                            <strong style="font-size:0.75rem; color:var(--primary-pink);" id="fsEndTime">--:--</strong>
+                        </div>
+                    </div>
+
+                    <div class="task-notes-full">
+                        <strong style="font-size:0.68rem; color:var(--accent-blue); display:block; margin-bottom:4px;">📝 Observações:</strong>
+                        <div id="fsTaskNotes" style="font-size:0.7rem;">--</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="page-indicator">
+                <div class="dot-indicator active" id="dotPage1"></div>
+                <div class="dot-indicator" id="dotPage2"></div>
+            </div>
+        </div>
+
+        <div class="fullscreen-modal" id="noteModal">
+            <div class="modal-header">
+                <strong style="font-size: 0.8rem; color: var(--primary-pink);" id="noteModalTitleHeader">Nova Nota</strong>
+                <button class="close-btn" onclick="closeModal('noteModal')">✕</button>
+            </div>
+            <div class="form-box" style="flex: 1; justify-content: space-around;">
+                <input type="hidden" id="editNoteId">
+                <input type="text" id="noteTitleInput" placeholder="Título da nota..." maxlength="30">
+                <textarea id="noteContentInput" rows="5" placeholder="Conteúdo da nota..." style="resize: none; font-size: 0.75rem;"></textarea>
+                <button onclick="saveNoteFromModal()">Salvar Nota</button>
+            </div>
+        </div>
+
+        <div class="fullscreen-modal" id="fullShoppingModal">
+            <div class="modal-header">
+                <strong style="font-size: 0.85rem; color: var(--accent-green);">🛒 Lista do Mercado</strong>
+                <button class="close-btn" onclick="closeModal('fullShoppingModal')">✕</button>
+            </div>
+            <div id="fullShoppingList" class="scrollable-list" style="padding: 4px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let tasks = [], notes = [], shopping = [], objects = [];
+        let selectedColor = '#FF6B6B';
+        let timerInterval = null;
+        let activeTaskId = null;
+        let lastTriggeredKey = '';
+
+        /* 👇 PERGUNTAS E OPÇÕES DO QUIZ 👇 */
+        const quizQuestions = [
+            { 
+                subject: "Biologia", 
+                question: "Qual organela realiza a respiração aeróbica?", 
+                options: ["Golgi", "Mitocôndria", "Ribossomo"], 
+                correct: 1 
+            },
+            { 
+                subject: "Física", 
+                question: "A 3ª Lei de Newton trata de:", 
+                options: ["Inércia", "Ação e Reação", "Gravidade"], 
+                correct: 1 
+            },
+            { 
+                subject: "Química", 
+                question: "Qual o pH neutro a 25 °C?", 
+                options: ["0", "7", "14"], 
+                correct: 1 
+            },
+            { 
+                subject: "História", 
+                question: "Ano da Proclamação da República no Brasil:", 
+                options: ["1822", "1889", "1930"], 
+                correct: 1 
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let quizScore = { correct: 0, wrong: 0 };
+
+        window.onload = () => {
+            loadBattery();
+            loadAllData();
+            updateClock();
+            setInterval(() => {
+                updateClock();
+                checkAutomatedTaskTriggers();
+            }, 1000);
+            renderQuiz();
+        };
+
+        function updateClock() {
+            const timeStr = new Date().toTimeString().substring(0, 5);
+            document.getElementById('clock').innerText = timeStr;
+            const modalClock = document.getElementById('viewModalClock');
+            if (modalClock) modalClock.innerText = timeStr;
+        }
+
+        function loadBattery() {
+            if ('getBattery' in navigator) {
+                navigator.getBattery().then(battery => {
+                    const update = () => document.getElementById('batteryStatus').innerText = `🔋 ${Math.round(battery.level * 100)}%`;
+                    update();
+                    battery.addEventListener('levelchange', update);
+                });
+            }
+        }
+
+        function toggleThemeMenu() { document.getElementById('themeMenu').classList.toggle('active'); }
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            localStorage.setItem('sw_theme', theme);
+            toggleThemeMenu();
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function openTaskModal(editId = null) { 
+            document.getElementById('editTaskId').value = editId || '';
+            document.getElementById('modalTaskTitleHeader').innerText = editId ? 'Editar Tarefa' : 'Nova Tarefa';
+
+            if (editId) {
+                const t = tasks.find(item => item.id === editId);
+                if (t) {
+                    document.getElementById('taskTitle').value = t.title;
+                    document.getElementById('startTime').value = t.startTime;
+                    document.getElementById('endTime').value = t.endTime;
+                    document.getElementById('taskRecurrence').value = t.recurrence;
+                    document.getElementById('taskNoteInput').value = t.taskNote || '';
+                }
+            } else {
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskNoteInput').value = '';
+            }
+            document.getElementById('taskModal').classList.add('active'); 
+        }
+
+        function openNoteModal(editId = null) { 
+            document.getElementById('editNoteId').value = editId || '';
+            document.getElementById('noteModalTitleHeader').innerText = editId ? 'Editar Nota' : 'Nova Nota';
+
+            if (editId) {
+                const n = notes.find(item => item.id === editId);
+                if (n) {
+                    document.getElementById('noteTitleInput').value = n.title;
+                    document.getElementById('noteContentInput').value = n.content;
+                }
+            } else {
+                document.getElementById('noteTitleInput').value = '';
+                document.getElementById('noteContentInput').value = '';
+            }
+            document.getElementById('noteModal').classList.add('active'); 
+        }
+
+        function closeModal(id) { 
+            document.getElementById(id).classList.remove('active');
+            if (id === 'viewTaskModal') {
+                if (timerInterval) clearInterval(timerInterval);
+                const video = document.getElementById('taskVideoPlayer');
+                if (video) video.pause();
+            }
+        }
+
+        function selectTaskColor(color, el) {
+            selectedColor = color;
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function saveAllData() {
+            localStorage.setItem('sw_tasks', JSON.stringify(tasks));
+            localStorage.setItem('sw_notes', JSON.stringify(notes));
+            localStorage.setItem('sw_shopping', JSON.stringify(shopping));
+            localStorage.setItem('sw_objects', JSON.stringify(objects));
+        }
+
+        function loadAllData() {
+            tasks = JSON.parse(localStorage.getItem('sw_tasks') || '[]');
+            notes = JSON.parse(localStorage.getItem('sw_notes') || '[]');
+            shopping = JSON.parse(localStorage.getItem('sw_shopping') || '[]');
+            objects = JSON.parse(localStorage.getItem('sw_objects') || '[]');
+            renderTasks();
+            renderNotes();
+            renderShopping();
+            renderObjects();
+        }
+
+        function saveTaskFromModal() {
+            const editId = document.getElementById('editTaskId').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const startTime = document.getElementById('startTime').value || '08:00';
+            const endTime = document.getElementById('endTime').value || '09:00';
+            const recurrence = document.getElementById('taskRecurrence').value;
+            const taskNote = document.getElementById('taskNoteInput').value.trim();
+
+            if (!title) return alert('Digite um título!');
+
+            if (editId) {
+                tasks = tasks.map(t => t.id == editId ? {
+                    ...t, title, startTime, endTime, recurrence, taskNote, color: selectedColor
+                } : t);
+            } else {
+                tasks.push({
+                    id: Date.now(),
+                    title,
+                    startTime,
+                    endTime,
+                    recurrence,
+                    taskNote,
+                    completed: false,
+                    createdDay: new Date().getDay(),
+                    color: selectedColor
+                });
+            }
+
+            closeModal('taskModal');
+            saveAllData();
+            renderTasks();
+            if (activeTaskId == editId && editId) openViewTaskModal(Number(editId));
+        }
+
+        function getRecurrenceLabel(rec) {
+            switch(rec) {
+                case 'daily': return '🔁 Diário';
+                case 'weekdays': return '💼 Seg a Sex';
+                case 'weekly': return '📅 Semanal';
+                default: return '📌 Apenas Hoje';
+            }
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.forEach(t => {
+                const card = document.createElement('div');
+                card.className = `card ${t.completed ? 'completed' : ''}`;
+                card.style.borderLeftColor = t.color;
+                card.onclick = (e) => {
+                    if (e.target.tagName !== 'BUTTON') openViewTaskModal(t.id);
+                };
+
+                let repeatText = getRecurrenceLabel(t.recurrence);
+                let noteSnippet = t.taskNote ? `<span class="card-sub" style="font-style: italic;">📝 ${t.taskNote}</span>` : '';
+
+                card.innerHTML = `
+                    <div class="card-info">
+                        <strong style="color:${t.color}">${t.completed ? '✅ ' : ''}${t.title}</strong>
+                        <span class="card-sub">🕒 ${t.startTime} - ${t.endTime} | ${repeatText}</span>
+                        ${noteSnippet}
+                    </div>
+                    <button style="border:none; background:none; cursor:pointer;" onclick="deleteTask(${t.id})">🗑️</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function checkAutomatedTaskTriggers() {
+            const now = new Date();
+            const currentHM = now.toTimeString().substring(0, 5);
+            const currentDay = now.getDay();
+
+            tasks.forEach(t => {
+                if (t.completed) return;
+
+                let shouldTrigger = false;
+
+                if (t.startTime === currentHM) {
+                    if (t.recurrence === 'once' || t.recurrence === 'daily') {
+                        shouldTrigger = true;
+                    } else if (t.recurrence === 'weekdays' && (currentDay >= 1 && currentDay <= 5)) {
+                        shouldTrigger = true;
+                    } else if (t.recurrence === 'weekly' && t.createdDay === currentDay) {
+                        shouldTrigger = true;
+                    }
+                }
+
+                if (shouldTrigger) {
+                    const triggerKey = `${t.id}_${currentHM}_${now.toDateString()}`;
+                    if (lastTriggeredKey !== triggerKey) {
+                        lastTriggeredKey = triggerKey;
+                        
+                        if ('vibrate' in navigator) {
+                            navigator.vibrate([500, 200, 500, 200, 800]);
+                        }
+
+                        openViewTaskModal(t.id);
+                    }
+                }
+            });
+        }
+
+        function openViewTaskModal(id) {
+            const t = tasks.find(item => item.id === id);
+            if (!t) return;
+
+            activeTaskId = id;
+
+            const titleEl = document.getElementById('fsTaskTitle');
+            titleEl.innerText = t.title;
+            titleEl.style.color = t.color;
+
+            document.getElementById('btnDoneFS').innerText = t.completed ? '↩️ Desfazer' : '✅ Concluir';
+
+            document.getElementById('fsStartTime').innerText = t.startTime;
+            document.getElementById('fsEndTime').innerText = t.endTime;
+            document.getElementById('fsTaskNotes').innerText = t.taskNote ? t.taskNote : 'Sem observações cadastradas.';
+
+            const video = document.getElementById('taskVideoPlayer');
+            if (video) video.play().catch(() => {});
+
+            const carousel = document.getElementById('taskCarousel');
+            carousel.scrollLeft = 0;
+            updatePageIndicator();
+
+            const calculateStopwatch = () => {
+                const now = new Date();
+                const [endH, endM] = t.endTime.split(':').map(Number);
+                const [startH, startM] = t.startTime.split(':').map(Number);
+
+                const startDate = new Date(); startDate.setHours(startH, startM, 0, 0);
+                const endDate = new Date(); endDate.setHours(endH, endM, 0, 0);
+
+                const totalDurationMs = endDate - startDate;
+                const remainingMs = endDate - now;
+                const elapsedMs = now - startDate;
+
+                let progressPct = 0;
+                if (totalDurationMs > 0) {
+                    progressPct = Math.min(100, Math.max(0, (elapsedMs / totalDurationMs) * 100));
+                }
+
+                const stopwatchEl = document.getElementById('stopwatchText');
+                const progressFill = document.getElementById('taskProgressFill');
+
+                if (progressFill) progressFill.style.width = `${progressPct}%`;
+
+                if (remainingMs <= 0) {
+                    stopwatchEl.innerText = "00:00:00";
+                    stopwatchEl.style.color = "#FF6B6B";
+                } else {
+                    const totalSecs = Math.floor(remainingMs / 1000);
+                    const hrs = String(Math.floor(totalSecs / 3600)).padStart(2, '0');
+                    const mins = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, '0');
+                    const secs = String(totalSecs % 60).padStart(2, '0');
+
+                    stopwatchEl.innerText = `${hrs}:${mins}:${secs}`;
+                    stopwatchEl.style.color = now < startDate ? "#FECA57" : "#1DD1A1";
+                }
+            };
+
+            document.getElementById('viewTaskModal').classList.add('active');
+            calculateStopwatch();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(calculateStopwatch, 1000);
+        }
+
+        function updatePageIndicator() {
+            const carousel = document.getElementById('taskCarousel');
+            const page2Active = carousel.scrollLeft > (carousel.clientWidth / 2);
+            document.getElementById('dotPage1').classList.toggle('active', !page2Active);
+            document.getElementById('dotPage2').classList.toggle('active', page2Active);
+        }
+
+        function toggleTaskCompleteFS() {
+            if (!activeTaskId) return;
+            tasks = tasks.map(t => t.id === activeTaskId ? { ...t, completed: !t.completed } : t);
+            saveAllData();
+            renderTasks();
+            closeModal('viewTaskModal');
+        }
+
+        function editTaskFS() {
+            if (!activeTaskId) return;
+            const currentId = activeTaskId;
+            closeModal('viewTaskModal');
+            openTaskModal(currentId);
+        }
+
+        function snoozeTaskFS() {
+            if (!activeTaskId) return;
+            tasks = tasks.map(t => {
+                if (t.id === activeTaskId) {
+                    const [h, m] = t.endTime.split(':').map(Number);
+                    const newEnd = new Date();
+                    newEnd.setHours(h, m + 10, 0, 0);
+                    return { ...t, endTime: newEnd.toTimeString().substring(0, 5) };
+                }
+                return t;
+            });
+            saveAllData();
+            renderTasks();
+            openViewTaskModal(activeTaskId);
+        }
+
+        function deleteTaskFS() {
+            if (!activeTaskId) return;
+            deleteTask(activeTaskId);
+            closeModal('viewTaskModal');
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveAllData();
+            renderTasks();
+        }
+
+        /* 📝 NOTAS MAIORES E EDITÁVEIS */
+        function saveNoteFromModal() {
+            const editId = document.getElementById('editNoteId').value;
+            const title = document.getElementById('noteTitleInput').value.trim();
+            const content = document.getElementById('noteContentInput').value.trim();
+            if (!title) return alert('Digite um título!');
+
+            if (editId) {
+                notes = notes.map(n => n.id == editId ? { ...n, title, content } : n);
+            } else {
+                notes.push({ id: Date.now(), title, content });
+            }
+
+            closeModal('noteModal');
+            saveAllData();
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('noteList');
+            list.innerHTML = '';
+            notes.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'note-card-highlight';
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="note-card-title">${n.title}</span>
+                        <div>
+                            <button style="border:none; background:none; cursor:pointer; font-size:0.8rem;" onclick="openNoteModal(${n.id})">✏️</button>
+                            <button style="border:none; background:none; cursor:pointer; font-size:0.8rem;" onclick="deleteNote(${n.id})">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="note-card-body">${n.content}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveAllData();
+            renderNotes();
+        }
+
+        /* 🧠 LAYOUT DO QUIZ TOTALMENTE REFORMULADO */
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            
+            // TELA DE RESULTADO FINAL
+            if (currentQuizIndex >= quizQuestions.length) {
+                const total = quizQuestions.length;
+                const percentage = Math.round((quizScore.correct / total) * 100);
+                let medal = percentage >= 70 ? '🏆' : '🎯';
+
+                container.innerHTML = `
+                    <div class="quiz-result-box">
+                        <span style="font-size: 2.2rem;">${medal}</span>
+                        <h3 style="font-family:'Fredoka', sans-serif; color:var(--primary-pink); font-size: 1.1rem;">Quiz Concluído!</h3>
+                        
+                        <div class="quiz-score-badge">
+                            <div><span style="color:var(--accent-green); font-weight:bold; font-size:0.8rem;">✅ ${quizScore.correct}</span> <span style="font-size:0.6rem; color:var(--text-sub);">Acertos</span></div>
+                            <div><span style="color:#FF6B6B; font-weight:bold; font-size:0.8rem;">❌ ${quizScore.wrong}</span> <span style="font-size:0.6rem; color:var(--text-sub);">Erros</span></div>
+                        </div>
+
+                        <span style="font-size:0.75rem; font-weight:bold; color:var(--accent-blue);">Aproveitamento: ${percentage}%</span>
+                        
+                        <button style="width:100%; padding:8px; border-radius:10px; background:var(--primary-pink); color:white; font-weight:bold; border:none; cursor:pointer; font-size:0.75rem;" onclick="restartQuiz()">
+                            🔄 Tentar Novamente
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // TELA DE PERGUNTA ATUAL
+            const q = quizQuestions[currentQuizIndex];
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            let optionsHTML = q.options.map((opt, idx) => `
+                <button class="quiz-option-btn" onclick="checkQuizAnswer(${idx})">
+                    <span class="quiz-option-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="quiz-header">
+                    <span class="quiz-badge">${q.subject}</span>
+                    <span class="quiz-progress-num">${currentQuizIndex + 1}/${quizQuestions.length}</span>
+                </div>
+                
+                <div class="quiz-question-title">${q.question}</div>
+                
+                <div class="quiz-options-container">
+                    ${optionsHTML}
+                </div>
+            `;
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            if (selectedIdx === quizQuestions[currentQuizIndex].correct) quizScore.correct++;
+            else quizScore.wrong++;
+            currentQuizIndex++;
+            renderQuiz();
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = { correct: 0, wrong: 0 };
+            renderQuiz();
+        }
+
+        /* 🛒 MERCADO COM NOTAS E TELA CHEIA */
+        function addShoppingItem() {
+            const itemInput = document.getElementById('shopItemInput');
+            const noteInput = document.getElementById('shopNoteInput');
+            if (!itemInput.value.trim()) return;
+
+            shopping.push({ 
+                id: Date.now(), 
+                name: itemInput.value.trim(), 
+                note: noteInput.value.trim(),
+                bought: false 
+            });
+
+            itemInput.value = '';
+            noteInput.value = '';
+            saveAllData();
+            renderShopping();
+        }
+
+        function toggleShopItem(id) {
+            shopping = shopping.map(i => i.id === id ? { ...i, bought: !i.bought } : i);
+            saveAllData();
+            renderShopping();
+            renderFullShoppingList();
+        }
+
+        function deleteShoppingItem(id) {
+            shopping = shopping.filter(i => i.id !== id);
+            saveAllData();
+            renderShopping();
+            renderFullShoppingList();
+        }
+
+        function renderShopping() {
+            const list = document.getElementById('shoppingList');
+            list.innerHTML = '';
+            shopping.forEach(i => {
+                let noteHTML = i.note ? `<span class="card-sub" style="color:var(--accent-blue);">📝 ${i.note}</span>` : '';
+                list.innerHTML += `
+                    <div class="card ${i.bought ? 'completed' : ''}" style="border-left-color: var(--accent-green);">
+                        <div class="card-info" onclick="toggleShopItem(${i.id})">
+                            <strong>${i.bought ? '✅' : '🛒'} ${i.name}</strong>
+                            ${noteHTML}
+                        </div>
+                        <button style="border:none; background:none; cursor:pointer;" onclick="deleteShoppingItem(${i.id})">🗑️</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openFullShoppingModal() {
+            renderFullShoppingList();
+            document.getElementById('fullShoppingModal').classList.add('active');
+        }
+
+        function renderFullShoppingList() {
+            const list = document.getElementById('fullShoppingList');
+            list.innerHTML = '';
+            if (shopping.length === 0) {
+                list.innerHTML = '<span style="text-align:center; font-size:0.75rem; color:var(--text-sub); margin-top:20px;">Nenhum item na lista!</span>';
+                return;
+            }
+
+            shopping.forEach(i => {
+                let noteHTML = i.note ? `<span style="font-size:0.68rem; color:var(--accent-blue);">📝 ${i.note}</span>` : '';
+                list.innerHTML += `
+                    <div class="full-shopping-item ${i.bought ? 'completed' : ''}" onclick="toggleShopItem(${i.id})">
+                        <strong style="font-size:0.85rem; color:var(--text-color);">${i.bought ? '✅' : '☐'} ${i.name}</strong>
+                        ${noteHTML}
+                    </div>
+                `;
+            });
+        }
+
+        /* 📦 OBJETOS MAIORES E DESTACADOS */
+        function addObjectItem() {
+            const input = document.getElementById('objectItemInput');
+            if (!input.value.trim()) return;
+            objects.push({ id: Date.now(), name: input.value.trim(), checked: false });
+            input.value = '';
+            saveAllData();
+            renderObjects();
+        }
+
+        function toggleObjectItem(id) {
+            objects = objects.map(o => o.id === id ? { ...o, checked: !o.checked } : o);
+            saveAllData();
+            renderObjects();
+        }
+
+        function deleteObjectItem(id) {
+            objects = objects.filter(o => o.id !== id);
+            saveAllData();
+            renderObjects();
+        }
+
+        function renderObjects() {
+            const list = document.getElementById('objectList');
+            list.innerHTML = '';
+            objects.forEach(o => {
+                list.innerHTML += `
+                    <div class="object-card-large ${o.checked ? 'checked' : ''}">
+                        <span onclick="toggleObjectItem(${o.id})" style="flex:1;">
+                            ${o.checked ? '☑️' : '📦'} ${o.name}
+                        </span>
+                        <button style="border:none; background:none; cursor:pointer; font-size:0.9rem;" onclick="deleteObjectItem(${o.id})">🗑️</button>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+  </html>
